@@ -25,7 +25,7 @@ All phases are verifiable **offline** (scripted models); live runs need
 - [x] **Phase 5 — Experiment runner.** CLI that runs both systems over all 10
   tasks (offline or live), persisting outputs + metrics + transcripts under
   `results/<run_id>/`.
-- [ ] **Phase 6 — LLM judge.** Blind pairwise A/B comparison (both orderings,
+- [x] **Phase 6 — LLM judge.** Blind pairwise A/B comparison (both orderings,
   position-bias controlled) plus per-rubric scoring; deterministic offline
   judge for tests.
 - [ ] **Phase 7 — Comparison report.** `report.py` renders
