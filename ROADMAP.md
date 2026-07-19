@@ -28,6 +28,6 @@ All phases are verifiable **offline** (scripted models); live runs need
 - [x] **Phase 6 — LLM judge.** Blind pairwise A/B comparison (both orderings,
   position-bias controlled) plus per-rubric scoring; deterministic offline
   judge for tests.
-- [ ] **Phase 7 — Comparison report.** `report.py` renders
+- [x] **Phase 7 — Comparison report.** `report.py` renders
   `comparison_report.md` (quality, tokens, cost, latency tables + per-task
   breakdown); full README; offline demo producing a sample report end-to-end.
