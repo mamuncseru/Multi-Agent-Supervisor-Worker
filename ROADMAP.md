@@ -14,7 +14,7 @@ All phases are verifiable **offline** (scripted models); live runs need
 - [x] **Phase 1 — Model & metrics layer.** Model factory (`ChatAnthropic`
   live / `ScriptedChatModel` offline), per-call usage capture (input/output/
   cache tokens), pricing table + cost computation, per-run JSONL trace.
-- [ ] **Phase 2 — Task suite.** 10 self-contained tasks (no web/tool access
+- [x] **Phase 2 — Task suite.** 10 self-contained tasks (no web/tool access
   required): id, category, prompt, and a per-task judging rubric.
 - [ ] **Phase 3 — Single-agent baseline.** One-node LangGraph graph producing a
   `RunResult` (output, tokens, cost, wall time, trace) for any task.
