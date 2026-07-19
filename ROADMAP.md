@@ -22,7 +22,7 @@ All phases are verifiable **offline** (scripted models); live runs need
   worker assignments; researcher and writer run with **isolated contexts**
   (each sees only its own brief, never the full conversation); critic gates
   the final output with an approve/revise loop (capped revisions).
-- [ ] **Phase 5 — Experiment runner.** CLI that runs both systems over all 10
+- [x] **Phase 5 — Experiment runner.** CLI that runs both systems over all 10
   tasks (offline or live), persisting outputs + metrics + transcripts under
   `results/<run_id>/`.
 - [ ] **Phase 6 — LLM judge.** Blind pairwise A/B comparison (both orderings,
