@@ -16,7 +16,7 @@ All phases are verifiable **offline** (scripted models); live runs need
   cache tokens), pricing table + cost computation, per-run JSONL trace.
 - [x] **Phase 2 — Task suite.** 10 self-contained tasks (no web/tool access
   required): id, category, prompt, and a per-task judging rubric.
-- [ ] **Phase 3 — Single-agent baseline.** One-node LangGraph graph producing a
+- [x] **Phase 3 — Single-agent baseline.** One-node LangGraph graph producing a
   `RunResult` (output, tokens, cost, wall time, trace) for any task.
 - [ ] **Phase 4 — Supervisor-worker graph.** Planner decomposes the task into
   worker assignments; researcher and writer run with **isolated contexts**
