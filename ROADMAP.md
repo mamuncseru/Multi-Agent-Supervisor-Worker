@@ -11,7 +11,7 @@ All phases are verifiable **offline** (scripted models); live runs need
 
 - [x] **Phase 0 — Scaffold.** Git repo, `.venv`, dependencies (langgraph,
   langchain-anthropic, pytest), package skeleton, LangGraph smoke test.
-- [ ] **Phase 1 — Model & metrics layer.** Model factory (`ChatAnthropic`
+- [x] **Phase 1 — Model & metrics layer.** Model factory (`ChatAnthropic`
   live / `ScriptedChatModel` offline), per-call usage capture (input/output/
   cache tokens), pricing table + cost computation, per-run JSONL trace.
 - [ ] **Phase 2 — Task suite.** 10 self-contained tasks (no web/tool access
