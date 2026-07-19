@@ -14,6 +14,7 @@ class RunResult:
     usage: dict[str, Any]  # UsageTracker.summary()
     wall_time_s: float
     n_revisions: int = 0  # critic-triggered rewrites (supervisor only)
+    critic_verdict: str = ""  # final critic verdict (supervisor only)
     plan: list[dict[str, Any]] = field(default_factory=list)  # supervisor only
 
     def as_dict(self) -> dict[str, Any]:
@@ -24,5 +25,6 @@ class RunResult:
             "usage": self.usage,
             "wall_time_s": round(self.wall_time_s, 3),
             "n_revisions": self.n_revisions,
+            "critic_verdict": self.critic_verdict,
             "plan": self.plan,
         }

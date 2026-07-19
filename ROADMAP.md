@@ -18,7 +18,7 @@ All phases are verifiable **offline** (scripted models); live runs need
   required): id, category, prompt, and a per-task judging rubric.
 - [x] **Phase 3 — Single-agent baseline.** One-node LangGraph graph producing a
   `RunResult` (output, tokens, cost, wall time, trace) for any task.
-- [ ] **Phase 4 — Supervisor-worker graph.** Planner decomposes the task into
+- [x] **Phase 4 — Supervisor-worker graph.** Planner decomposes the task into
   worker assignments; researcher and writer run with **isolated contexts**
   (each sees only its own brief, never the full conversation); critic gates
   the final output with an approve/revise loop (capped revisions).

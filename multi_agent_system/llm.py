@@ -62,6 +62,7 @@ class ScriptedChatModel(BaseChatModel):
 
     script: list[Any]
     model: str = "scripted"
+    received: list[str] = []  # prompt text of each call, for test assertions
 
     @property
     def _llm_type(self) -> str:
@@ -74,6 +75,7 @@ class ScriptedChatModel(BaseChatModel):
 
     def _generate(self, messages: list[BaseMessage], stop: list[str] | None = None,
                   run_manager: Any = None, **kwargs: Any) -> ChatResult:
+        self.received.append(_messages_text(messages))
         item = self._pop()
         if not isinstance(item, str):
             raise TypeError(
@@ -86,6 +88,9 @@ class ScriptedChatModel(BaseChatModel):
     def with_structured_output(self, schema: Any, *, include_raw: bool = False,
                                **kwargs: Any) -> Runnable:
         def run(messages: Any) -> Any:
+            if not isinstance(messages, list):
+                messages = [messages]
+            self.received.append(_messages_text(messages))
             item = self._pop()
             if isinstance(item, dict):
                 parsed = schema.model_validate(item)
@@ -98,8 +103,6 @@ class ScriptedChatModel(BaseChatModel):
                     f"expected a dict/{schema.__name__} script item for a "
                     f"structured call, got {type(item)}"
                 )
-            if not isinstance(messages, list):
-                messages = [messages]
             raw = AIMessage(content=raw_text,
                             usage_metadata=_synthetic_usage(messages, raw_text))
             if include_raw:
