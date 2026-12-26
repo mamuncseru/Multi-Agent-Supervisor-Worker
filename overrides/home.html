@@ -1,0 +1,240 @@
+{% extends "main.html" %}
+
+{% block content %}
+<style>
+  /* Landing page only: let the sections run edge to edge. */
+  .md-content__inner { margin: 0 !important; padding: 0 !important; max-width: 100% !important; }
+  .md-content__inner::before { display: none; }
+  .md-main__inner.md-grid { margin-top: 0 !important; max-width: 100% !important; }
+  .ag-home-full, .md-content { max-width: 100% !important; }
+</style>
+
+{# ══════════════════════════════════════════════════════════════
+   HERO
+══════════════════════════════════════════════════════════════ #}
+<section class="ag-hero">
+  <div class="ag-hero__inner">
+    <div>
+      <span class="ag-badge">LangGraph benchmark</span>
+      <span class="ag-badge">my_ten_agentic_ai #5</span>
+      <h1>Supervisor-worker vs. single agent,<br><em>at matched model and rubric.</em></h1>
+      <p class="ag-hero__sub">
+        A LangGraph supervisor-worker graph (planner, isolated researcher and
+        writer workers, and a critic revision gate) compared against a
+        single-agent baseline on the same 10 self-contained tasks—measured on
+        blind pairwise quality, rubric scores, tokens, dollar cost, and
+        wall-clock latency.
+      </p>
+      <div class="ag-hero__actions">
+        <a href="getting-started/" class="ag-btn ag-btn--primary">Get started →</a>
+        <a href="results/" class="ag-btn ag-btn--outline">See the demo report</a>
+      </div>
+    </div>
+    <div class="ag-hero__code">
+      <div class="ag-window">
+        <div class="ag-window__bar">
+          <span class="ag-window__dot"></span><span class="ag-window__dot"></span><span class="ag-window__dot"></span>
+          <span class="ag-window__title">python examples/offline_demo.py · 10 tasks (scripted)</span>
+        </div>
+<pre><span class="cm"># offline demo: canned responses exercise the full pipeline</span>
+<span class="kw">Metric                 Baseline  Supervisor   Ratio</span>
+Blind pairwise wins           <span class="num">0</span>          <span class="ok">10</span>   0 ties
+Mean rubric (1-10)         <span class="num">7.00</span>        <span class="ok">8.00</span>    1.14x
+<span class="hl">Total tokens              2,737      11,545    4.22x</span>LLM calls                    10          40    4.00x
+Critic revisions              —           0
+<span class="lo">Judge overhead           17,618 tok (40 calls, excluded)</span>
+<span class="cm"># same Claude model + serious prompt on both sides.</span>
+<span class="cm"># live comparison requires ANTHROPIC_API_KEY.</span></pre>
+      </div>
+    </div>
+  </div>
+</section>
+
+{# ══════════════════════════════════════════════════════════════
+   THE QUESTION
+══════════════════════════════════════════════════════════════ #}
+<section class="ag-section">
+  <div class="ag-section__inner">
+    <div class="ag-section__label">The question</div>
+    <h2>Does multi-agent orchestration actually beat one strong call?</h2>
+    <div class="ag-question">
+      When a supervisor-worker graph and a single agent share the same model and
+      equally serious prompts, does decomposition plus a critic gate improve
+      output quality enough to justify the extra tokens, cost, and latency?
+    </div>
+    <p class="ag-section__desc">
+      Multi-agent systems are easy to make look good against a lazy baseline.
+      This repository isolates <strong>architecture</strong>: both systems run
+      in LangGraph on the same model (<code>claude-opus-4-8</code> by default),
+      every task is self-contained with source material embedded in the prompt,
+      and quality is evaluated blind in both A/B orderings so position bias
+      cannot tip the score.
+    </p>
+  </div>
+</section>
+
+{# ══════════════════════════════════════════════════════════════
+   DESIGN PRINCIPLES
+══════════════════════════════════════════════════════════════ #}
+<section class="ag-section ag-section--alt">
+  <div class="ag-section__inner">
+    <div class="ag-section__label">Design principles</div>
+    <h2>Four controls built into the harness</h2>
+    <p class="ag-section__desc">
+      Every methodological constraint is enforced in code and verified by the
+      48-test offline suite.
+    </p>
+    <div class="ag-grid">
+      <div class="ag-card">
+        <div class="ag-card__icon">🧱</div>
+        <h3>Context isolation</h3>
+        <p>No worker sees another worker's conversation. Researchers receive
+          <em>only</em> their self-contained brief; the writer sees the task,
+          its brief, and compiled notes; the critic sees only the task and the
+          draft.</p>
+      </div>
+      <div class="ag-card">
+        <div class="ag-card__icon">🔁</div>
+        <h3>Capped critic loop</h3>
+        <p>The planner emits 0–3 researcher briefs plus 1 writer brief, and the
+          critic gates the final draft with <code>approve</code> or
+          <code>revise</code>—capped at <code>max_revisions = 2</code> so runs
+          cannot spin forever.</p>
+      </div>
+      <div class="ag-card">
+        <div class="ag-card__icon">⚖️</div>
+        <h3>Blind, swap-checked judge</h3>
+        <p>Pairwise judging anonymizes outputs as A/B and queries both
+          orderings. A system wins only if it wins <em>both</em>; disagreements
+          become ties. The internal critic never sees the judging rubric.</p>
+      </div>
+      <div class="ag-card">
+        <div class="ag-card__icon">🧾</div>
+        <h3>Separated accounting</h3>
+        <p>Every planner, worker, and critic call is logged to JSONL traces with
+          input, output, and cache tokens plus USD cost. Judge tokens are
+          tracked separately and never billed to either system.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+{# ══════════════════════════════════════════════════════════════
+   WHAT IS MEASURED
+══════════════════════════════════════════════════════════════ #}
+<section class="ag-section">
+  <div class="ag-section__inner">
+    <div class="ag-section__label">Pipeline &amp; measurements</div>
+    <h2>Built and verified end-to-end; live Claude run ready to execute</h2>
+    <p class="ag-section__desc">
+      All 8 roadmap phases are implemented and tested offline. No live
+      Anthropic API run is committed—the numbers below describe the benchmark
+      design and the deterministic offline demo in
+      <a href="results/">Results</a>.
+    </p>
+    <div class="ag-grid">
+      <div class="ag-card">
+        <div class="ag-stat">10 tasks</div>
+        <h3>Across 10 categories</h3>
+        <p>Technical explainer, comparative analysis, design doc,
+          summarization, planning, persuasive memo, tutorial, data analysis,
+          API docs, and editing—each with a 5-criterion rubric.</p>
+      </div>
+      <div class="ag-card">
+        <div class="ag-stat">48 passed</div>
+        <h3>Offline test suite</h3>
+        <p>Covers <code>ScriptedChatModel</code>, pricing and cache-token cost
+          math, both LangGraph graphs, worker context isolation, revision cap,
+          blind position-bias control, and report rendering.</p>
+      </div>
+      <div class="ag-card">
+        <div class="ag-stat">4.22x <small>tokens</small></div>
+        <h3>Offline demo overhead</h3>
+        <p>In the keyless demo (1 researcher + 0 revisions per task), the
+          supervisor uses 11,545 tokens across 40 calls vs. 2,737 across 10
+          baseline calls—illustrative of pipeline accounting, not live quality.</p>
+      </div>
+      <div class="ag-card">
+        <div class="ag-stat">4 calls <small>/ task</small></div>
+        <h3>Judge protocol</h3>
+        <p>Two swapped blind pairwise verdicts plus two independent 1–10 rubric
+          gradings per task (40 judge calls total), logged to
+          <code>traces/judge.jsonl</code> and excluded from system totals.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+{# ══════════════════════════════════════════════════════════════
+   TUTORIALS
+══════════════════════════════════════════════════════════════ #}
+<section class="ag-section ag-section--alt">
+  <div class="ag-section__inner">
+    <div class="ag-section__label">Learn by doing</div>
+    <h2>Tutorials</h2>
+    <p class="ag-section__desc">Every tutorial runs completely offline on CPU with zero API keys.</p>
+    <div class="ag-grid">
+      <a href="tutorials/task-suite/" class="ag-tut">
+        <div class="ag-tut__head"><div class="ag-tut__num">Tutorial 01</div><h3>Inspect the 10-task suite</h3></div>
+        <div class="ag-tut__body">
+          <p>Explore the 10 self-contained tasks, embedded source material, and
+            the 5-criterion rubrics used for independent scoring.</p>
+          <div class="ag-tags"><span class="ag-tag">Tasks</span><span class="ag-tag">Offline</span><span class="ag-tag">5 min</span></div>
+          <span class="ag-tut__link">Read tutorial →</span>
+        </div>
+      </a>
+      <a href="tutorials/run-graphs/" class="ag-tut">
+        <div class="ag-tut__head"><div class="ag-tut__num">Tutorial 02</div><h3>Run both LangGraph systems offline</h3></div>
+        <div class="ag-tut__body">
+          <p>Invoke the single-agent baseline and supervisor-worker graph on a
+            task using <code>OfflineModelProvider</code> and inspect token
+            usage.</p>
+          <div class="ag-tags"><span class="ag-tag">LangGraph</span><span class="ag-tag">Offline</span><span class="ag-tag">10 min</span></div>
+          <span class="ag-tut__link">Read tutorial →</span>
+        </div>
+      </a>
+      <a href="tutorials/isolation-and-critic/" class="ag-tut">
+        <div class="ag-tut__head"><div class="ag-tut__num">Tutorial 03</div><h3>Context isolation and critic revisions</h3></div>
+        <div class="ag-tut__body">
+          <p>Use <code>ScriptedChatModel</code> to verify what each role sees
+            and watch the critic reject a draft and force a targeted rewrite.</p>
+          <div class="ag-tags"><span class="ag-tag">Supervisor</span><span class="ag-tag">Offline</span><span class="ag-tag">15 min</span></div>
+          <span class="ag-tut__link">Read tutorial →</span>
+        </div>
+      </a>
+      <a href="tutorials/judge-and-report/" class="ag-tut">
+        <div class="ag-tut__head"><div class="ag-tut__num">Tutorial 04</div><h3>Blind judging and report generation</h3></div>
+        <div class="ag-tut__body">
+          <p>Test position-bias cancellation on a biased scripted judge, then
+            run the full 10-task offline demo and inspect
+            <code>comparison_report.md</code>.</p>
+          <div class="ag-tags"><span class="ag-tag">Evaluation</span><span class="ag-tag">Offline</span><span class="ag-tag">15 min</span></div>
+          <span class="ag-tut__link">Read tutorial →</span>
+        </div>
+      </a>
+    </div>
+  </div>
+</section>
+
+{# ══════════════════════════════════════════════════════════════
+   QUICK START
+══════════════════════════════════════════════════════════════ #}
+<section class="ag-section">
+  <div class="ag-section__inner">
+    <div class="ag-section__label">Quick start</div>
+    <h2>From clone to full comparison report in two minutes</h2>
+    <p class="ag-section__desc">The test suite and offline demo need no API key. Export <code>ANTHROPIC_API_KEY</code> when you are ready for a live Claude run.</p>
+    <div class="ag-steps">
+      <div class="ag-step"><div class="ag-step__num">01</div><h4>Clone</h4>
+        <p><code>git clone https://github.com/mamuncseru/Multi-Agent-Supervisor-Worker</code></p></div>
+      <div class="ag-step"><div class="ag-step__num">02</div><h4>Install</h4>
+        <p><code>python3.11 -m venv .venv &amp;&amp; .venv/bin/pip install -r requirements.txt</code></p></div>
+      <div class="ag-step"><div class="ag-step__num">03</div><h4>Verify</h4>
+        <p><code>.venv/bin/python -m pytest</code> — 48 offline tests</p></div>
+      <div class="ag-step"><div class="ag-step__num">04</div><h4>Run offline demo</h4>
+        <p><code>.venv/bin/python examples/offline_demo.py</code> → <code>results/offline_demo/comparison_report.md</code></p></div>
+    </div>
+    <a href="getting-started/" class="ag-btn ag-btn--primary">Read the full guide →</a>
+  </div>
+</section>
+{% endblock %}

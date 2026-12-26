@@ -4,3 +4,6 @@ __pycache__/
 .pytest_cache/
 results/
 .env
+site/
+*.egg-info/
+slurm_logs/
